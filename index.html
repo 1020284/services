@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>URL Launcher</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      padding: 40px;
+      text-align: center;
+    }
+    input[type="text"] {
+      width: 300px;
+      padding: 10px;
+      font-size: 16px;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      margin-left: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🔗 Open a URL in about:blank</h1>
+  <p>Type a full URL (e.g. https://example.com) and press Enter</p>
+
+  <input type="text" id="urlInput" placeholder="https://example.com" />
+  <button onclick="launch()">Open</button>
+
+  <script>
+    function launch() {
+      const url = document.getElementById("urlInput").value.trim();
+      if (!url.startsWith("http")) {
+        alert("Please enter a full URL starting with http:// or https://");
+        return;
+      }
+
+      const newTab = window.open("about:blank", "_blank");
+      if (!newTab) {
+        alert("Pop-up blocked. Please allow pop-ups for this site.");
+        return;
+      }
+
+      const doc = newTab.document;
+      doc.write(`
+        <!DOCTYPE html>
+        <html>
+        <head><title>Loading...</title></head>
+        <body style="margin:0;padding:0;overflow:hidden;">
+          <iframe src="${url}" style="width:100vw;height:100vh;border:none;"></iframe>
+        </body>
+        </html>
+      `);
+      doc.close();
+    }
+
+    document.getElementById("urlInput").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        launch();
+      }
+    });
+  </script>
+</body>
+</html>
